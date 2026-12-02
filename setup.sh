@@ -109,9 +109,16 @@ if [[ $machine = 'Linux' ]] ; then
     # has no package for Ubuntu 26.04. It now comes from mise/aqua (see miseTools
     # / the `mise use` calls below), which works on every Ubuntu version.
 
-    # CLI tools via mise (prebuilt binaries; no rust build). Install mise first.
+    # CLI tools via mise (prebuilt binaries; no rust build). Install mise first,
+    # or update an existing one: an old mise lacks newer registry shorthands
+    # (e.g. `tealdeer`), which makes `mise use` below fail. brew / winget already
+    # upgrade mise on macOS / Windows (where self-update refuses to run anyway).
+    # `|| true`: a mise installed some other way, or a GitHub rate limit, must
+    # not abort setup under `set -e`.
     if ! cex mise ; then
         curl https://mise.run | sh
+    else
+        "$HOME/.local/bin/mise" self-update --yes || true
     fi
     "$HOME/.local/bin/mise" use -g "${miseTools[@]}"
     "$HOME/.local/bin/mise" install
