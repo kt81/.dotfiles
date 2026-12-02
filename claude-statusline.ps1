@@ -8,7 +8,8 @@
 # Two rows:
 #   1)  session title · folder · git branch
 #   2)  model(effort) · context bar % (used/window) · 5h/7d rate limits
-# Context usage is measured against a fixed 1,000,000-token window.
+# Context usage is measured against the auto-compaction point ($CompactAt), not
+# the model's full window, so a full bar means "compaction is about to fire".
 #
 # Wire-up in ~/.claude/settings.json  — IMPORTANT: forward slashes in the path.
 # On Windows the command runs through Git Bash, which silently eats backslashes:
@@ -31,7 +32,7 @@ $TitleGlyph  = '📛'                # name badge ("tofu on fire") — a JP name
 $FolderGlyph = '📁'                # folder marker to the left of the current dir
 $ModelGlyph  = '✳️'                # icon at the start of row 2, evoking Claude's sunburst logo
 $BranchGlyph = [char]0xE0A0        # nerd-font branch mark; swap for '⎇' or 'git:' if no nerd font
-$CtxWindow   = 1000000             # token window that context % is measured against
+$CompactAt   = 400000              # tokens at which Claude Code auto-compacts a 1M session; the bar, % and colours measure against it
 $BarWidth    = 10                  # width of the context-usage bar, in characters
 
 # --- read the status JSON -------------------------------------------------
@@ -52,6 +53,7 @@ if (-not $model) { $model = 'Claude' }
 $dir   = $ctx.workspace.current_dir
 if (-not $dir) { $dir = $ctx.cwd }
 $used   = [long]($ctx.context_window.total_input_tokens)  # input+cache_read+cache_creation
+$winSize = [long]($ctx.context_window.context_window_size) # model's full window (1M, 200k, ...); 0 if absent
 $effort = $ctx.effort.level                              # low|medium|high|xhigh|max (may be absent)
 $rl5    = $ctx.rate_limits.five_hour.used_percentage     # 0-100 (absent unless Pro/Max, post 1st call)
 $rl7    = $ctx.rate_limits.seven_day.used_percentage
@@ -70,10 +72,14 @@ if ($dir -and (Test-Path -LiteralPath $dir)) {
     }
 }
 
-# --- context-window percentage + usage bar (fixed 1M window) -------------
-$pct    = if ($used -gt 0) { [math]::Round($used / $CtxWindow * 100) } else { 0 }
+# --- context usage vs. the auto-compaction point ---------------------------
+# The status JSON has no compaction-threshold field, hence the $CompactAt
+# constant. A model with a smaller window than that (e.g. 200k) is capped at its
+# window instead — approximate, since compaction fires a bit before the edge.
+$limit  = if ($winSize -gt 0 -and $winSize -lt $CompactAt) { $winSize } else { $CompactAt }
+$pct    = if ($used -gt 0) { [math]::Round($used / $limit * 100) } else { 0 }
 $usedK  = [math]::Round($used / 1000)
-$winTxt = '{0:0.#}M' -f ($CtxWindow / 1000000)
+$limTxt = if ($limit -ge 1000000) { '{0:0.#}M' -f ($limit / 1000000) } else { '{0}k' -f [math]::Round($limit / 1000) }
 $filled = [math]::Max(0, [math]::Min($BarWidth, [math]::Round($pct * $BarWidth / 100)))
 $bar    = ('█' * $filled) + ('░' * ($BarWidth - $filled))
 
@@ -96,7 +102,7 @@ $l2 = @()
 $modelSeg = "$ModelGlyph $cyan$model$reset"
 if ($effort) { $modelSeg += " $dim($effort)$reset" }
 $l2 += $modelSeg
-$l2 += "$(Ct $pct)$bar ${pct}%$reset $dim(${usedK}k/${winTxt})$reset"
+$l2 += "$(Ct $pct)$bar ${pct}%$reset $dim(${usedK}k/${limTxt})$reset"
 $rl = @()
 if ($null -ne $rl5) { $rl += "5h $(Ct $rl5)$([math]::Round($rl5))%$reset" }
 if ($null -ne $rl7) { $rl += "7d $(Ct $rl7)$([math]::Round($rl7))%$reset" }
