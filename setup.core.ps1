@@ -215,6 +215,26 @@ if (Test-Cmd claude) {
     } catch { skip "Claude Code install skipped: $_" }
 }
 
+# ---- Codex CLI: install if missing ---------------------------------------
+# Official standalone installer, for the same reasons as Claude Code above: no
+# admin, installs to ~/.local/bin (unix) or %LOCALAPPDATA%\Programs\OpenAI\Codex
+# (Windows), and runs its own scheduled self-updates. Preferred over the npm
+# package, the Homebrew cask and the winget package. The installer only puts its
+# bin dir on PATH (the user Path variable on Windows; a line in the local
+# ~/.zshrc / ~/.zprofile on unix), never a tracked config. Windows runs it in a
+# child pwsh: install.ps1 can `exit`, which under `iex` would end this script.
+$codexBin = if ($IsWindows) { Join-Path $env:LOCALAPPDATA 'Programs\OpenAI\Codex\bin\codex.exe' }
+            else            { Join-Path $HOME '.local/bin/codex' }
+if ((Test-Cmd codex) -or (Test-Path $codexBin)) {
+    skip "Codex CLI already installed"
+} else {
+    task "Installing Codex CLI (standalone installer)"
+    try {
+        if ($IsWindows) { & pwsh -NoProfile -ExecutionPolicy Bypass -Command 'irm https://chatgpt.com/codex/install.ps1 | iex' }
+        else            { & bash -c 'curl -fsSL https://chatgpt.com/codex/install.sh | sh' }
+    } catch { skip "Codex install skipped: $_" }
+}
+
 # ---- Claude Code status line: wire the tracked renderer into settings.json ----
 # ~/.claude/settings.json is machine-local (not tracked), so setup writes the
 # statusLine entry on each host. Windows uses the PowerShell renderer; unix uses

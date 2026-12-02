@@ -37,6 +37,8 @@ with my preferred tools and configuration.
   `~/.zshrc` and `~/.gitconfig` that *source* / *include* the tracked configs —
   so tool installers and `git config --global` never dirty this repo
 - Installs fzf, tmux plugins (tpm) and the HackGen Nerd Font
+- Installs **Claude Code** and the **Codex CLI** with their official
+  self-updating installers, if missing
 - Configures the Codex CLI footer with model/reasoning, remaining context,
   directory and Git branch; its terminal title shows project and branch
 
