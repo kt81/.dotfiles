@@ -38,6 +38,10 @@ miseTools=(
     eza delta bat zoxide starship atuin gh fzf
     tree-sitter         # CLI to build nvim-treesitter parsers (main branch needs it)
     "aqua:noborus/ov"   # ov — feature-rich pager; not in mise's shorthand registry
+    # tokei — line-of-code counter. Pinned: upstream stopped shipping binaries
+    # after 12.1.2, so newer versions fall back to a cargo build (needs rust).
+    # winget carries 12.1.2 too.
+    "aqua:XAMPPRocky/tokei@12.1.2"
     # pwsh 7 — self-contained linux tarball from GitHub releases. Replaces the MS
     # apt repo, which has no powershell package for Ubuntu 26.04. Needs libicu
     # (see packagesLinux) for full .NET globalization.

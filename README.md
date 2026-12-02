@@ -20,8 +20,9 @@ with my preferred tools and configuration.
   - Windows: **winget** only, from a declarative `windows/winget.json`
     (`winget import`). Chocolatey has been retired.
   - Linux: apt for system packages + **mise** for CLI tools (eza, bat, delta,
-    zoxide, starship, atuin, gh, fzf, ov, tree-sitter) as prebuilt binaries — no
-    rust toolchain required (install rust/cargo manually only where you build Rust)
+    zoxide, starship, atuin, gh, fzf, ov, tree-sitter, tokei) as prebuilt
+    binaries — no rust toolchain required (install rust/cargo manually only
+    where you build Rust)
 - Prompt is **[starship](https://starship.rs/)** everywhere — zsh *and* PowerShell
   share the one `starship.toml`
 - Sets up **zsh** via [zinit](https://github.com/zdharma-continuum/zinit); the
@@ -42,7 +43,8 @@ with my preferred tools and configuration.
 
 - **starship** prompt (cross-shell: zsh + PowerShell)
 - **mise** for runtimes (replaces asdf + nvm)
-- Modern CLI: eza, bat, fd, ripgrep, zoxide, git-delta, fzf, atuin, jq, bottom
+- Modern CLI: eza, bat, fd, ripgrep, zoxide, git-delta, fzf, atuin, jq, bottom,
+  tokei
 - **[ov](https://noborus.github.io/ov/)** as the `$PAGER` (less-style keybinds
   via a tracked config) — so `bat`, `man` and friends page nicely everywhere;
   git keeps its own pager (**git-delta**)

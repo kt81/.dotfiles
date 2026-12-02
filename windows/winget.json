@@ -34,6 +34,7 @@
         { "PackageIdentifier": "noborus.ov" },
         { "PackageIdentifier": "sharkdp.fd" },
         { "PackageIdentifier": "BurntSushi.ripgrep.MSVC" },
+        { "PackageIdentifier": "XAMPPRocky.Tokei" },
         { "PackageIdentifier": "junegunn.fzf" },
         { "PackageIdentifier": "jqlang.jq" },
         { "PackageIdentifier": "Clement.bottom" },

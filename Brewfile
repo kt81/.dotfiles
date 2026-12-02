@@ -22,6 +22,7 @@ brew "git-delta"  # delta — git diff pager
 brew "fzf"        #     — fuzzy finder
 brew "zoxide"     #     — smart cd (successor to zsh-z)
 brew "atuin"      #     — SQLite-backed shell history (Ctrl-R), local-only
+brew "tokei"      #     — count lines of code per language
 brew "jq"
 
 # --- VCS ---
