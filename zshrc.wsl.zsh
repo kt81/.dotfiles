@@ -41,13 +41,21 @@ fi
 # ----------------------------------------------------------------------------
 #  Open files / URLs with the Windows default application
 # ----------------------------------------------------------------------------
-#  wslview comes from the `wslu` package. These override the xdg-open based
-#  start() defined in zshrc.core.zsh.
-if (( $+commands[wslview] )) ; then
-  alias open='wslview'
-  start() { wslview "$@" ; }
-elif (( $+commands[explorer.exe] )) ; then
-  alias open='explorer.exe'
-  start() { explorer.exe "$@" ; }
+#  explorer.exe opens URLs in the default browser and files with their
+#  associated app, but only understands Windows paths, so existing Linux paths
+#  are converted with wslpath (\\wsl.localhost\... for files inside WSL).
+#  (wslu's wslview used to do this, but wslu is unmaintained and no longer
+#  packaged as of Ubuntu 26.04.) Overrides the xdg-open based start() defined
+#  in zshrc.core.zsh.
+if (( $+commands[explorer.exe] )) ; then
+  start() {
+    local a
+    for a in "$@" ; do
+      [[ -e $a ]] && a=$(wslpath -w "$a")
+      explorer.exe "$a"
+    done
+    return 0                                # explorer.exe always exits 1
+  }
+  alias open='start'
 fi
 alias e.='explorer.exe .'                   # open the current directory in Explorer

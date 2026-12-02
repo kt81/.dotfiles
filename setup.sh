@@ -120,10 +120,6 @@ if [[ $machine = 'Linux' ]] ; then
     # WSL-specific setup
     # ----------------------------------
     if [[ -n "$WSL_DISTRO_NAME" ]] ; then
-        # wslu provides wslview (open files/URLs with the Windows default app)
-        if ! cex wslview ; then
-            sudo apt-get install -y wslu || true
-        fi
         # Don't import the huge Windows PATH -- keeps command lookup / completion
         # fast. zshrc.wsl.zsh re-adds the few Windows tools we call. Needs a
         # one-time `wsl --shutdown` from Windows to take effect.

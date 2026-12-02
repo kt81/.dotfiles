@@ -149,8 +149,10 @@ Notes:
   shells don't inherit the huge Windows `PATH` (command lookup / completion stay
   fast); only the handful of Windows tools actually used are re-added in
   `zshrc.wsl.zsh`. Clipboard routes through `win32yank` (zsh `pbcopy`/`pbpaste`,
-  tmux-yank, Neovim), and `open` / `start` use `wslview` (from `wslu`). Run
-  `wsl --shutdown` once from Windows after setup to apply the PATH change.
+  tmux-yank, Neovim), and `open` / `start` hand files and URLs to
+  `explorer.exe`, converting Linux paths with `wslpath` (`wslu` / `wslview` is
+  no longer packaged as of Ubuntu 26.04). Run `wsl --shutdown` once from Windows
+  after setup to apply the PATH change.
 - Windows Terminal settings are deliberately **not** tracked. Terminal rewrites
   `settings.json` on its own (reordering keys, adding compat flags) and
   regenerates profiles from whatever WSL distros / apps are installed, so the
