@@ -20,9 +20,9 @@ with my preferred tools and configuration.
   - Windows: **winget** only, from a declarative `windows/winget.json`
     (`winget import`). Chocolatey has been retired.
   - Linux: apt for system packages + **mise** for CLI tools (eza, bat, delta,
-    zoxide, starship, atuin, gh, fzf, ov, tree-sitter, scc) as prebuilt
-    binaries — no rust toolchain required (install rust/cargo manually only
-    where you build Rust)
+    zoxide, starship, atuin, gh, fzf, ov, lazygit, … — see `miseTools` in
+    `setup.sh`) as prebuilt binaries — no rust toolchain required (install
+    rust/cargo manually only where you build Rust)
 - Prompt is **[starship](https://starship.rs/)** everywhere — zsh *and* PowerShell
   share the one `starship.toml`
 - Sets up **zsh** via [zinit](https://github.com/zdharma-continuum/zinit); the
@@ -30,8 +30,9 @@ with my preferred tools and configuration.
   predictions)
 - Installs **[mise](https://mise.jdx.dev/)** to manage language runtimes
   (node / python / ruby / …), honoring per-project `.tool-versions` / `.node-version`.
-  Extra tracked tools (e.g. **keifu**) live in `mise/config.toml`, linked into
-  mise's `conf.d` so `mise use -g` never dirties this repo.
+  Extra tracked tools (**keifu**, plus **ouch** and **fx**, which winget lacks)
+  live in `mise/config.toml`, linked into mise's `conf.d` so `mise use -g`
+  never dirties this repo.
 - Symlinks editor, tmux, Neovim and mise configs, and seeds a **local**
   `~/.zshrc` and `~/.gitconfig` that *source* / *include* the tracked configs —
   so tool installers and `git config --global` never dirty this repo
@@ -44,10 +45,19 @@ with my preferred tools and configuration.
 - **starship** prompt (cross-shell: zsh + PowerShell)
 - **mise** for runtimes (replaces asdf + nvm)
 - Modern CLI: eza, bat, fd, ripgrep, zoxide, git-delta, fzf, atuin, jq, bottom,
-  scc
+  scc, ast-grep, sd, dust, xh, hyperfine, hexyl, duckdb, ouch, fx
 - **[ov](https://noborus.github.io/ov/)** as the `$PAGER` (less-style keybinds
   via a tracked config) — so `bat`, `man` and friends page nicely everywhere;
   git keeps its own pager (**git-delta**)
+- **[carapace](https://carapace.sh/)** — completions for 700+ commands in both
+  zsh and PowerShell (in PowerShell they show up in PSFzf's Tab menu)
+- **[lazygit](https://github.com/jesseduffield/lazygit)** (`lg`) with delta /
+  difftastic diffs, and **[difftastic](https://difftastic.wilfred.me.uk/)** on
+  demand from git: `git dft`, `git dlog`, `git dshow`
+- **[tealdeer](https://tealdeer-rs.github.io/tealdeer/)** (`tldr`) — Japanese
+  pages first, English fallback, auto-updating cache
+- **[Betterleaks](https://github.com/betterleaks/betterleaks)** secret scanner
+  (successor to gitleaks); installed only — no git hook yet
 - **[keifu](https://github.com/trasta298/keifu)** — colorful git commit-graph TUI
   (installed via mise); `tig` for log browsing on macOS / Linux / WSL
 - **neovim** as a Lua + [lazy.nvim](https://github.com/folke/lazy.nvim) config
@@ -73,6 +83,8 @@ Layout
 | `mise/config.toml` | Tracked mise tools (linked into mise `conf.d`) |
 | `atuin/` | Tracked atuin config |
 | `ov/config.yaml` | Tracked ov pager config (less-style keybinds; symlinked to `~/.config/ov/`) |
+| `lazygit/config.yml` | Tracked lazygit config (found through `LG_CONFIG_FILE`) |
+| `tealdeer/config.toml` | Tracked tealdeer config (found through `TEALDEER_CONFIG_DIR`) |
 | `claude-statusline.ps1` / `.sh` | Two-row custom Claude Code status line (Windows / macOS/Linux) |
 | `.tmux.conf` | tmux config |
 | `install.ps1` / `install.sh` | One-line bootstrap (clone + run the installer) |

@@ -70,6 +70,27 @@ $env:ATUIN_CONFIG_DIR = Join-Path $HOME ".dotfiles" "atuin"
 if (Test-Cmd atuin) { atuin init powershell --disable-up-arrow | Out-String | Invoke-Expression }
 
 # ----------------------------------
+# carapace — completions for 700+ commands (gh, git, winget, mise, ...). They go
+# through PowerShell's own completion, so PSFzf's Tab shows them in fzf.
+# Generating the init script costs ~230ms, so it is cached and regenerated only
+# when the carapace binary changes (an upgrade). The stamp is compared for
+# equality, not age: winget keeps the build time on extracted files, so a newer
+# carapace can still be older than the cache.
+# ----------------------------------
+if (Test-Cmd carapace) {
+    $carapaceExe = Get-Item (Get-Command carapace -CommandType Application -TotalCount 1).Source
+    if ($carapaceExe.LinkTarget) { $carapaceExe = $carapaceExe.ResolveLinkTarget($true) }
+    $carapaceStamp = "# carapace-init: $($carapaceExe.FullName) $($carapaceExe.LastWriteTimeUtc.Ticks) $($carapaceExe.Length)"
+    $carapaceInit = Join-Path ($env:XDG_CACHE_HOME ?? (Join-Path $HOME '.cache')) 'carapace' 'init.ps1'
+    if (-not (Test-Path $carapaceInit) -or (Get-Content $carapaceInit -TotalCount 1) -ne $carapaceStamp) {
+        New-Item -ItemType Directory -Force (Split-Path $carapaceInit) | Out-Null
+        @($carapaceStamp) + @(carapace _carapace powershell) | Set-Content -LiteralPath $carapaceInit -Encoding utf8
+    }
+    . $carapaceInit
+    Remove-Variable carapaceExe, carapaceStamp, carapaceInit
+}
+
+# ----------------------------------
 # aliases
 # ----------------------------------
 # editor -> neovim
@@ -85,6 +106,11 @@ if (Test-Cmd eza) {
     function ll { eza -alF @args }
     function la { eza -aF @args }
 }
+
+# lazygit / tealdeer (tldr): point both at their tracked configs
+$env:LG_CONFIG_FILE      = Join-Path $HOME ".dotfiles" "lazygit" "config.yml"
+$env:TEALDEER_CONFIG_DIR = Join-Path $HOME ".dotfiles" "tealdeer"
+if (Test-Cmd lazygit) { Set-Alias lg lazygit }
 
 # ----------------------------------
 # pager -> ov (bat and friends page through it; git keeps its own pager, delta)

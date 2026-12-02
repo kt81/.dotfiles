@@ -36,6 +36,12 @@ packagesLinux=(
 # rust/cargo is installed manually only on hosts where you actually build Rust.
 miseTools=(
     eza delta bat zoxide starship atuin gh fzf
+    ast-grep sd dust xh hyperfine hexyl duckdb
+    tealdeer            # tldr (config: tealdeer/)
+    carapace            # completions for 700+ commands (zsh + pwsh)
+    lazygit             # git TUI (config: lazygit/)
+    difftastic          # difft — syntax-aware diff (`git dft` / `dlog` / `dshow`)
+    betterleaks         # secret scanner (successor to gitleaks)
     tree-sitter         # CLI to build nvim-treesitter parsers (main branch needs it)
     "aqua:noborus/ov"   # ov — feature-rich pager; not in mise's shorthand registry
     "aqua:boyter/scc"   # scc — line-of-code counter; not in mise's shorthand registry

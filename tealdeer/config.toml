@@ -1,0 +1,12 @@
+# Tracked tealdeer (tldr) config. Found through TEALDEER_CONFIG_DIR (set in
+# zshrc.core.zsh and the PowerShell profile), so no per-OS config path needs a
+# symlink.
+
+[search]
+# Japanese page when one exists, else English. Pages are downloaded for these
+# languages too (updates.download_languages defaults to this list).
+languages = ["ja", "en"]
+
+[updates]
+# Refresh the page cache once it is older than auto_update_interval_hours (720).
+auto_update = true

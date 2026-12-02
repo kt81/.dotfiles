@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+#
+# Tracked lazygit config. Found through LG_CONFIG_FILE (set in zshrc.core.zsh
+# and the PowerShell profile), so no per-OS config path needs a symlink.
+# lazygit keeps its state file elsewhere (the XDG state dir), not next to this.
+
+git:
+  # `|` in a diff view cycles through these.
+  diffRenderers:
+    # delta, same as the command-line git pager
+    - command: delta --{{colorScheme}} --paging=never
+    # difftastic: syntax-aware diff
+    - type: extDiff
+      command: difft --color=always --background={{colorScheme}} --context={{diffContext}}

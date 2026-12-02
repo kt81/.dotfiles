@@ -20,13 +20,20 @@ zinit light softmoth/zsh-vim-mode
 
 # Deferred (turbo): syntax highlighting, extra completions, autosuggestions.
 # `zicompinit` here runs compinit once — no separate compinit elsewhere.
+# carapace (completions for 700+ commands) goes last: its init calls compdef,
+# which needs compinit done, and it takes over every command it knows from
+# zsh's own completers. The command check sits in atload, not a `has` ice:
+# zinit evaluates `has` when this line runs, before `mise activate` (below)
+# has put a mise-installed carapace on PATH.
 zinit wait lucid for \
  atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay" \
     zdharma-continuum/fast-syntax-highlighting \
  blockf \
     zsh-users/zsh-completions \
  atload"!_zsh_autosuggest_start" \
-    zsh-users/zsh-autosuggestions
+    zsh-users/zsh-autosuggestions \
+ as"null" id-as"carapace-init" atload'(( $+commands[carapace] )) && source <(carapace _carapace zsh)' \
+    zdharma-continuum/null
 
 # directory jumping -> zoxide, fzf keybindings -> `fzf --zsh` (both near the bottom)
 
@@ -145,6 +152,11 @@ fi
 # fzf keeps Ctrl-T / Alt-C. Sync stays off (local only). Up-arrow left to zsh.
 export ATUIN_CONFIG_DIR="$HOME/.dotfiles/atuin"
 cex atuin && eval "$(atuin init zsh --disable-up-arrow)"
+
+# lazygit / tealdeer (tldr): point both at their tracked configs
+export LG_CONFIG_FILE="$HOME/.dotfiles/lazygit/config.yml"
+export TEALDEER_CONFIG_DIR="$HOME/.dotfiles/tealdeer"
+cex lazygit && alias lg=lazygit
 
 # WSL: clipboard (win32yank), Windows interop, and a trimmed PATH re-add.
 # Sourced last so its start()/PATH tweaks win. Config in zshrc.wsl.zsh.

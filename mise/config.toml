@@ -11,3 +11,7 @@ node = "lts"
 
 # keifu — a colorful TUI for navigating git commit graphs (log viewing).
 "github:trasta298/keifu" = "latest"
+
+# Not on winget, so every OS takes these from here instead of brew / setup.sh.
+"aqua:ouch-org/ouch" = "latest"   # ouch — (de)compress any archive format
+fx = "latest"                     # fx — interactive JSON viewer

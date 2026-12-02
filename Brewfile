@@ -23,6 +23,14 @@ brew "fzf"        #     — fuzzy finder
 brew "zoxide"     #     — smart cd (successor to zsh-z)
 brew "atuin"      #     — SQLite-backed shell history (Ctrl-R), local-only
 brew "scc"        #     — count lines of code per language
+brew "ast-grep"   #     — structural (syntax-tree) code search / rewrite
+brew "sd"         #     — find & replace (sed s///, with plain regexes)
+brew "dust"       #     — du, as a tree
+brew "xh"         #     — HTTP client (HTTPie-style)
+brew "hyperfine"  #     — command-line benchmarking
+brew "hexyl"      #     — hex viewer
+brew "tealdeer"   # tldr — example-first command help (config: tealdeer/)
+brew "carapace"   #     — completions for 700+ commands (zsh + pwsh)
 brew "jq"
 
 # --- VCS ---
@@ -30,6 +38,9 @@ brew "git"
 brew "git-lfs"
 brew "gh"         # GitHub CLI
 brew "tig"        # git history / log browser
+brew "lazygit"    # git TUI (config: lazygit/)
+brew "difftastic" # difft — syntax-aware diff (`git dft` / `dlog` / `dshow`)
+brew "betterleaks" # secret scanner (successor to gitleaks)
 
 # --- system / monitor ---
 brew "htop"
@@ -51,6 +62,7 @@ brew "pstree"
 # --- data ---
 brew "redis"
 brew "mysql-client"
+brew "duckdb"     # in-process SQL over CSV / Parquet / JSON
 
 # --- fonts ---
 cask "font-hackgen"
