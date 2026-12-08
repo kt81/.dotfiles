@@ -118,9 +118,11 @@ if [ -e $HOME/.cargo/env ] ; then
     source $HOME/.cargo/env
 fi
 if cex eza ; then 
-    alias ls='eza -F'
-    alias ll='eza -alF'
-    alias la='eza -aF'
+    # eza >= 0.20: -F/--classify takes an optional WHEN, so `eza -F dir` eats
+    # `dir` as the value. Always attach it with `=` (and keep it last when bundled).
+    alias ls='eza --classify=auto'
+    alias ll='eza -al --classify=auto'
+    alias la='eza -a --classify=auto'
 fi
 
 # path configuration

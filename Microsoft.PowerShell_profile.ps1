@@ -102,9 +102,11 @@ if (Test-Cmd nvim) {
 
 # ls -> eza
 if (Test-Cmd eza) {
-    function ls { eza -F @args }
-    function ll { eza -alF @args }
-    function la { eza -aF @args }
+    # eza >= 0.20: --classify takes an optional WHEN; attach it with `=` so a
+    # following path isn't consumed as its value.
+    function ls { eza --classify=auto @args }
+    function ll { eza -al --classify=auto @args }
+    function la { eza -a --classify=auto @args }
 }
 
 # lazygit / tealdeer (tldr): point both at their tracked configs
