@@ -181,6 +181,20 @@ linkNx    $miseConfDest  "mise/config.toml"
 # ov pager config (less-style keybinds; generated via `ov --generate-config=less`)
 linkNx    $ovConfDest    "ov/config.yaml"
 
+# Coding-agent rules shared by Claude Code, Codex and Antigravity (agy). The
+# files in agent-rules/ are plain Markdown without frontmatter: Claude reads
+# `paths`, agy reads `trigger`, and Codex would show either as text.
+# - Claude: the whole dir under ~/.claude/rules/, so a new file arrives by
+#   `git pull` alone and rules/ itself stays free for machine-local rules.
+# - Codex has a single global slot (AGENTS.md, no imports) and agy takes several
+#   standalone files, so both link vocabulary.md itself. ~/.gemini/GEMINI.md is
+#   left for machine-local use (Gemini CLI shares that name).
+# An existing real file is left alone (linkNx), and on a machine whose Codex
+# needs its own instructions, AGENTS.md should be a real file instead.
+linkNx    (Join-Path $HOME ".claude/rules/dotfiles")      "agent-rules"
+linkNx    (Join-Path $HOME ".codex/AGENTS.md")            "agent-rules/vocabulary.md"
+linkNx    (Join-Path $HOME ".gemini/config/AGENTS.md")    "agent-rules/vocabulary.md"
+
 # Windows Terminal settings are deliberately NOT managed here. Terminal rewrites
 # settings.json itself (reordering keys, adding compat flags) and regenerates
 # profiles from whatever WSL distros / apps happen to be installed, so the file

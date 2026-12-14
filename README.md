@@ -41,6 +41,13 @@ with my preferred tools and configuration.
   self-updating installers, if missing
 - Configures the Codex CLI footer with model/reasoning, remaining context,
   directory and Git branch; its terminal title shows project and branch
+- Shares coding-agent rules in `agent-rules/` (plain Markdown) with Claude Code
+  (`~/.claude/rules/dotfiles` → the dir), Codex (`~/.codex/AGENTS.md`) and
+  Antigravity CLI (`~/.gemini/config/AGENTS.md`) by symlink. Check that they
+  load with `/memory` in Claude Code and `codex debug prompt-input x` — a
+  moved repo leaves dangling links that drop the rules silently. Writes
+  through those links (agy's `/learn`, "append to the global AGENTS.md") land
+  in this public repo, so keep machine-local rules out of them.
 
 ### Included
 
