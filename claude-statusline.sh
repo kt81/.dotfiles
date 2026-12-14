@@ -40,6 +40,9 @@ if [ -n "${1:-}" ] && [ -f "$1" ]; then raw=$(cat "$1" 2>/dev/null); fi
 # appear in the data and (unlike a tab) won't collapse empty fields on read.
 fields=$(printf '%s' "$raw" | jq -r '
   def s: if . == null then "" else tostring end;
+  # resets_at is Unix epoch seconds; shown as local wall-clock time. The 7d
+  # window also gets the date. Numeric formats only, so it matches the .ps1.
+  def rt(f): if type == "number" then strflocaltime(f) else "" end;
   [ (.session_name|s),
     (.model.display_name|s),
     ((.workspace.current_dir // .cwd)|s),
@@ -47,9 +50,11 @@ fields=$(printf '%s' "$raw" | jq -r '
     (.effort.level|s),
     (.rate_limits.five_hour.used_percentage|s),
     (.rate_limits.seven_day.used_percentage|s),
-    (.context_window.used_percentage|s)
+    (.context_window.used_percentage|s),
+    (.rate_limits.five_hour.resets_at|rt("%H:%M")),
+    (.rate_limits.seven_day.resets_at|rt("%m/%d %H:%M"))
   ] | join("")' 2>/dev/null)
-IFS=$'\037' read -r title model dir used effort rl5 rl7 usedpct <<EOF
+IFS=$'\037' read -r title model dir used effort rl5 rl7 usedpct rs5 rs7 <<EOF
 $fields
 EOF
 [ -z "$model" ] && model="Claude"
@@ -102,8 +107,9 @@ modelSeg="$ModelGlyph ${cyan}${model}${reset}"
 l2=("$modelSeg")
 l2+=("$(ct "$pct")${bar} ${pct}%${reset} ${dim}(${usedK}k)${reset}")
 rl=()
-if [ -n "$rl5" ]; then rl5r=$(awk -v x="$rl5" 'BEGIN{printf "%.0f", x+0}'); rl+=("5h $(ct "$rl5r")${rl5r}%${reset}"); fi
-if [ -n "$rl7" ]; then rl7r=$(awk -v x="$rl7" 'BEGIN{printf "%.0f", x+0}'); rl+=("7d $(ct "$rl7r")${rl7r}%${reset}"); fi
+# Each limit is followed by its reset time (dim, after ↻) when the JSON has one.
+if [ -n "$rl5" ]; then rl5r=$(awk -v x="$rl5" 'BEGIN{printf "%.0f", x+0}'); seg="5h $(ct "$rl5r")${rl5r}%${reset}"; [ -n "$rs5" ] && seg="$seg ${dim}↻${rs5}${reset}"; rl+=("$seg"); fi
+if [ -n "$rl7" ]; then rl7r=$(awk -v x="$rl7" 'BEGIN{printf "%.0f", x+0}'); seg="7d $(ct "$rl7r")${rl7r}%${reset}"; [ -n "$rs7" ] && seg="$seg ${dim}↻${rs7}${reset}"; rl+=("$seg"); fi
 [ "${#rl[@]}" -gt 0 ] && l2+=("$(join_by ' / ' "${rl[@]}")")
 
 printf '%s\n%s' "$(join_by "$sep" "${l1[@]}")" "$(join_by "$sep" "${l2[@]}")"

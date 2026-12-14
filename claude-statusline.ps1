@@ -56,6 +56,8 @@ $usedPct = $ctx.context_window.used_percentage           # % of the auto-compact
 $effort = $ctx.effort.level                              # low|medium|high|xhigh|max (may be absent)
 $rl5    = $ctx.rate_limits.five_hour.used_percentage     # 0-100 (absent unless Pro/Max, post 1st call)
 $rl7    = $ctx.rate_limits.seven_day.used_percentage
+$rs5    = $ctx.rate_limits.five_hour.resets_at       # Unix epoch seconds (absent like the above)
+$rs7    = $ctx.rate_limits.seven_day.resets_at
 
 # --- git branch (the status JSON has no plain current-branch field) -------
 $branch = $null
@@ -101,9 +103,19 @@ $modelSeg = "$ModelGlyph $cyan$model$reset"
 if ($effort) { $modelSeg += " $dim($effort)$reset" }
 $l2 += $modelSeg
 $l2 += "$(Ct $pct)$bar ${pct}%$reset $dim(${usedK}k)$reset"
+# Each limit is followed by its reset time (dim, after ↻) when the JSON has one:
+# local wall-clock time, plus the date for the 7d window. Numeric formats with
+# InvariantCulture ('/' is otherwise the culture's date separator), matching the sh.
+function Rst($t, [string] $fmt) {
+    if ($null -eq $t) { return '' }
+    try {
+        $s = [DateTimeOffset]::FromUnixTimeSeconds([long]$t).ToLocalTime().ToString($fmt, [cultureinfo]::InvariantCulture)
+        return " $dim↻$s$reset"
+    } catch { return '' }
+}
 $rl = @()
-if ($null -ne $rl5) { $rl += "5h $(Ct $rl5)$([math]::Round($rl5))%$reset" }
-if ($null -ne $rl7) { $rl += "7d $(Ct $rl7)$([math]::Round($rl7))%$reset" }
+if ($null -ne $rl5) { $rl += "5h $(Ct $rl5)$([math]::Round($rl5))%$reset$(Rst $rs5 'HH:mm')" }
+if ($null -ne $rl7) { $rl += "7d $(Ct $rl7)$([math]::Round($rl7))%$reset$(Rst $rs7 'MM/dd HH:mm')" }
 if ($rl.Count) { $l2 += ($rl -join ' / ') }
 
 [Console]::Out.Write((@(($l1 -join $sep), ($l2 -join $sep)) -join "`n"))
