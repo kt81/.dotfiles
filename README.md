@@ -173,3 +173,11 @@ Disclaimer
 
 These scripts install packages and use `sudo` as needed. If you want to reuse this
 repo, please make sure you understand what they do first.
+
+License
+-------
+
+[0BSD](LICENSE) — use, copy, modify and redistribute for any purpose, no
+attribution required. The exception is `ov/config.yaml`, which is ov's own
+sample config and stays under [ov](https://github.com/noborus/ov)'s MIT License
+(notice inside the file).
