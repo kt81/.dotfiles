@@ -95,6 +95,7 @@ Layout
 | `lazygit/config.yml` | Tracked lazygit config (found through `LG_CONFIG_FILE`) |
 | `tealdeer/config.toml` | Tracked tealdeer config (found through `TEALDEER_CONFIG_DIR`) |
 | `claude-statusline.ps1` / `.sh` | Two-row custom Claude Code status line (Windows / macOS/Linux) |
+| `codex-statusline.py` | Two-row Codex CLI status line (registered by setup through MCP) |
 | `.tmux.conf` | tmux config |
 | `install.ps1` / `install.sh` | One-line bootstrap (clone + run the installer) |
 | `setup.sh` / `setup.ps1` / `setup.core.ps1` | Installers |

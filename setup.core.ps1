@@ -271,49 +271,37 @@ $settings | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $settingsPath -E
 skip "  statusLine -> $statusCmd"
 
 # ---- Codex CLI status line -------------------------------------------------
-# Codex renders its footer itself (unlike Claude Code's external status-line
-# command). Keep the closest useful equivalents visible: model + reasoning,
-# remaining context, current directory, and Git branch. The terminal title
-# carries the project/branch context that Claude's first row also showed.
-# Preserve every other user setting in ~/.codex/config.toml, including trusted
-# project entries and platform-specific sandbox preferences.
-task "Configuring Codex CLI status line"
-$codexDir    = Join-Path $HOME ".codex"
-$codexConfig = Join-Path $codexDir "config.toml"
-$codexTui = @(
-    '[tui]'
-    'status_line = ["model-with-reasoning", "context-remaining", "current-dir", "git-branch"]'
-    'terminal_title = ["spinner", "project", "git-branch"]'
-)
-$codexLines = if (Test-Path -LiteralPath $codexConfig) {
-    @(Get-Content -LiteralPath $codexConfig)
-} else { @() }
-$tuiStart = -1
-for ($i = 0; $i -lt $codexLines.Count; $i++) {
-    if ($codexLines[$i] -match '^\s*\[tui\]\s*$') { $tuiStart = $i; break }
-}
-if ($tuiStart -ge 0) {
-    $tuiEnd = $codexLines.Count
-    for ($i = $tuiStart + 1; $i -lt $codexLines.Count; $i++) {
-        if ($codexLines[$i] -match '^\s*\[') { $tuiEnd = $i; break }
+# Install the provider through Codex's config API. Keep machine settings local.
+$statuslineCodex = (Get-Command codex -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue).Source
+if (!$statuslineCodex -and (Test-Path -LiteralPath $codexBin)) { $statuslineCodex = $codexBin }
+if ($statuslineCodex) {
+    task "Configuring the two-row Codex CLI status line"
+    $statuslineScript = Join-Path $repoRoot 'codex-statusline.py'
+    $pythonName = if ($IsWindows) { 'py.exe' } else { 'python3' }
+    $statuslineLauncher = (Get-Command $pythonName -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue).Source
+    $statuslineLauncherArgs = @()
+    if ($statuslineLauncher) {
+        if ($IsWindows) { $statuslineLauncherArgs = @('-3') }
+        & $statuslineLauncher @statuslineLauncherArgs -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>$null
+        if ($LASTEXITCODE -ne 0) { $statuslineLauncher = $null }
     }
-    # Replace only the settings this dotfiles repo owns; retain all other TUI
-    # options and comments in their original order.
-    $tuiBody = if ($tuiEnd -gt ($tuiStart + 1)) {
-        @($codexLines[($tuiStart + 1)..($tuiEnd - 1)])
-    } else { @() }
-    $tuiRest = @($tuiBody | Where-Object { $_ -notmatch '^\s*(status_line|terminal_title)\s*=' })
-    $prefix = if ($tuiStart -gt 0) { @($codexLines[0..($tuiStart - 1)]) } else { @() }
-    $suffix = if ($tuiEnd -lt $codexLines.Count) { @($codexLines[$tuiEnd..($codexLines.Count - 1)]) } else { @() }
-    $codexLines = @($prefix + $codexTui + $tuiRest + $suffix)
+    if (!$statuslineLauncher) {
+        $statuslineLauncher = (Get-Command mise -CommandType Application -TotalCount 1 -ErrorAction SilentlyContinue).Source
+        if (!$statuslineLauncher -and !$IsWindows) {
+            $localMise = Join-Path $HOME '.local/bin/mise'
+            if (Test-Path -LiteralPath $localMise) { $statuslineLauncher = $localMise }
+        }
+        $statuslineLauncherArgs = @('exec', 'python@3.13', '--', 'python')
+    }
+    if ($statuslineLauncher) {
+        & $statuslineLauncher @statuslineLauncherArgs $statuslineScript --install $statuslineCodex
+        if ($LASTEXITCODE -ne 0) { skip "Codex status line setup did not complete" }
+    } else {
+        skip "Codex status line setup skipped: Python 3.8+ or mise is required"
+    }
 } else {
-    if ($codexLines.Count) { $codexLines += '' }
-    $codexLines += $codexTui
+    skip "Codex status line setup skipped: Codex CLI is unavailable"
 }
-if (!(Test-Path -LiteralPath $codexDir)) { New-Item -ItemType Directory -Path $codexDir | Out-Null }
-Set-Content -LiteralPath $codexConfig -Value $codexLines -Encoding utf8
-skip "  status_line -> model / context / directory / Git branch"
-skip "  terminal_title -> project / Git branch"
 
 # ---- mise: install the tools declared in the tracked conf.d drop-in (keifu, ...) ----
 if (Test-Cmd mise) {
