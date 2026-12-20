@@ -83,6 +83,7 @@ Layout
 |------|---------|
 | `zshrc.core.zsh` | Tracked zsh config (sourced by the local `~/.zshrc`) |
 | `zshrc.template` | Seed for the local `~/.zshrc` |
+| `zshrc.wsl.zsh` | WSL-only zsh config (sourced by `zshrc.core.zsh` when `$WSL_DISTRO_NAME` is set) |
 | `Microsoft.PowerShell_profile.ps1` | PowerShell profile (symlinked into `$PROFILE`) |
 | `gitconfig` | Tracked git config (included by the local `~/.gitconfig`) |
 | `starship.toml` | Prompt config (shared by zsh + PowerShell) |
@@ -96,9 +97,12 @@ Layout
 | `tealdeer/config.toml` | Tracked tealdeer config (found through `TEALDEER_CONFIG_DIR`) |
 | `claude-statusline.ps1` / `.sh` | Two-row custom Claude Code status line (Windows / macOS/Linux) |
 | `codex-statusline.py` | Two-row Codex CLI status line (registered by setup through MCP) |
+| `agent-rules/` | Coding-agent rules shared with Claude Code, Codex and Antigravity CLI (symlinked by setup) |
 | `.tmux.conf` | tmux config |
+| `.ideavimrc` | IdeaVim config (symlinked into the home directory; `_ideavimrc` on Windows) |
 | `install.ps1` / `install.sh` | One-line bootstrap (clone + run the installer) |
 | `setup.sh` / `setup.ps1` / `setup.core.ps1` | Installers |
+| `lib/libxnix.sh` | Shell helper (`cex`) sourced by `setup.sh` and `zshrc.core.zsh` |
 
 Usage
 -----
