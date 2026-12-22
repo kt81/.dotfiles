@@ -15,3 +15,4 @@ node = "lts"
 # Not on winget, so every OS takes these from here instead of brew / setup.sh.
 "aqua:ouch-org/ouch" = "latest"   # ouch — (de)compress any archive format
 fx = "latest"                     # fx — interactive JSON viewer
+"github:tomasz-tomczyk/crit" = "latest"   # crit — review AI agents' plans / diffs in the browser
