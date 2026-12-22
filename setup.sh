@@ -13,7 +13,7 @@ source "${repoRoot}/lib/libxnix.sh"
 # PHP-from-source build deps were removed; generic build tools kept for asdf/mise.
 packagesCommon=(
     # essentials
-    zsh tmux neovim
+    zsh tmux
     htop ripgrep
     curl wget file unzip gpg jq
     # VCS
@@ -43,6 +43,7 @@ miseTools=(
     difftastic          # difft — syntax-aware diff (`git dft` / `dlog` / `dshow`)
     betterleaks         # secret scanner (successor to gitleaks)
     tree-sitter         # CLI to build nvim-treesitter parsers (main branch needs it)
+    neovim              # apt lags behind; nvim-treesitter (main) needs 0.12+
     "aqua:noborus/ov"   # ov — feature-rich pager; not in mise's shorthand registry
     "aqua:boyter/scc"   # scc — line-of-code counter; not in mise's shorthand registry
     # pwsh 7 — self-contained linux tarball from GitHub releases. Replaces the MS

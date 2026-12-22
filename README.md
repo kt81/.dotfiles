@@ -139,7 +139,7 @@ Notes:
 - `tig` is not packaged for winget; use it inside WSL (installed by `setup.sh`).
   On native Windows, **keifu** (installed via mise) covers colorful commit-graph
   browsing, and `git log` is paged through git-delta.
-- nvim-treesitter is on the **`main`** branch (a rewrite; needs nvim 0.11+).
+- nvim-treesitter is on the **`main`** branch (a rewrite; needs nvim 0.12+).
   It builds parsers with the **`tree-sitter` CLI** (in the winget/Brewfile sets
   and mise on Linux), which in turn shells out to a **C compiler** — so one must
   be on `PATH`. On Windows, LLVM/clang works (`winget install LLVM.LLVM`); it

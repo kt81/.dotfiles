@@ -18,7 +18,7 @@ return {
 
   -- Treesitter highlighting + indentation.
   -- On the `main` branch: a full, incompatible rewrite of nvim-treesitter that
-  -- requires nvim 0.11+ (we're on 0.12). It drops the old `master` API entirely
+  -- requires nvim 0.12+. It drops the old `master` API entirely
   -- — no `configs.setup`, no `ensure_installed`, no highlight/indent modules.
   -- Instead: install parsers with `install()`, and turn highlighting on per
   -- buffer with `vim.treesitter.start()` (see the FileType autocmd below).
